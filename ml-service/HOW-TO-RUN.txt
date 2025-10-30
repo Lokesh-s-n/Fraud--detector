@@ -1,0 +1,131 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    FRAUD DETECTION ML SERVICE                               ║
+║                    HOW TO RUN THIS PROJECT                                 ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+OPTION 1: QUICK START WITH DOCKER (RECOMMENDED)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Step 1: Open WSL terminal
+   • PowerShell: Type "wsl"
+   • Or: Open Ubuntu from Start menu
+
+Step 2: Go to project folder
+   cd /mnt/c/Users/Dell/Desktop/FRAUD/fraud-detector/ml-service
+
+Step 3: Start everything
+   docker-compose -f docker-compose-wsl.yml up -d
+
+Step 4: Wait 30 seconds for services to start
+
+Step 5: Test it
+   python test_data_generator.py --count 10
+
+Step 6: View results
+   docker logs fraud_ml_service_wsl --tail 50
+
+DONE! Service is running and detecting fraud! ✅
+
+
+OPTION 2: MANUAL WSL SETUP (NATIVE SERVICES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Step 1: Open WSL terminal
+
+Step 2: Go to project
+   cd /mnt/c/Users/Dell/Desktop/FRAUD/fraud-detector/ml-service
+
+Step 3: Run setup (installs Redis, MongoDB, Python)
+   ./setup-wsl.sh
+
+Step 4: Start service
+   ./run-wsl.sh
+
+Step 5: In another terminal, generate test data
+   cd /mnt/c/Users/Dell/Desktop/FRAUD/fraud-detector/ml-service
+   source venv/bin/activate
+   python test_data_generator.py --count 10
+
+
+OPTION 3: WINDOWS POWERSHELL (WITH DOCKER)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Step 1: Open PowerShell
+
+Step 2: Go to project
+   cd C:\Users\Dell\Desktop\FRAUD\fraud-detector\ml-service
+
+Step 3: Start services
+   docker-compose up -d
+
+Step 4: Generate test data
+   python test_data_generator.py --count 10
+
+
+WHAT IS DOCKER?
+━━━━━━━━━━━━━━━
+
+Docker = Pack everything (Redis + MongoDB + Python app) into containers
+         so it runs the same everywhere without installation hassle.
+
+Why use it? One command starts everything!
+   • No installing Redis (doesn't work well on Windows)
+   • No installing MongoDB (complex setup)
+   • No Python dependency issues
+   • Works on any machine
+
+What happens:
+   1. docker-compose up -d → Starts Redis + MongoDB + ML Service
+   2. python test_data_generator.py → Pushes transactions to Redis
+   3. ML Service processes them → Detects fraud
+   4. Results saved to MongoDB → Check with mongosh
+
+
+CHECK IF IT'S WORKING
+━━━━━━━━━━━━━━━━━━━━━
+
+1. Check containers are running:
+   docker-compose ps
+   
+2. View ML service logs:
+   docker logs fraud_ml_service_wsl --tail 20
+   
+3. Check MongoDB:
+   docker exec fraud_mongodb_wsl mongosh -u admin -p password
+   use fraud_detection
+   db.fraud_detections.countDocuments()
+
+4. Check Redis:
+   docker exec fraud_redis_wsl redis-cli ping
+
+
+STOP THE SERVICE
+━━━━━━━━━━━━━━━━
+
+docker-compose down
+
+
+GET HELP
+━━━━━━━━
+
+Full documentation:
+   • README.md - Complete documentation
+   • QUICK-START.md - Quick start guide
+   • DOCKER-EXPLAINED.md - What is Docker
+   • WSL-SETUP.md - WSL specific guide
+
+
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━
+
+Problem: "docker: command not found"
+Solution: Install Docker Desktop from docker.com
+
+Problem: "Cannot connect to Redis"
+Solution: Wait 30 seconds, then try again
+
+Problem: "Port already in use"
+Solution: docker-compose down, then docker-compose up -d
+
+Problem: "Permission denied"
+Solution: Use: sudo docker-compose up -d
